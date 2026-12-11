@@ -1,0 +1,9 @@
+[package]
+name = "suiprocure"
+edition = "2024"
+
+[addresses]
+suiprocure = "0x0"
+
+# M0 package scaffold only: contract modules and security invariants are
+# introduced according to frozen documents in their implementation milestones.

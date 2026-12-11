@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ink: #122237;
+  --muted: #53657a;
+  --brand: #136d72;
+  --surface: #fff;
+  --border: #dce5e8;
+  --canvas: #f5f8fa;
+}
+* { box-sizing: border-box; }
+html { font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; color: var(--ink); background: var(--canvas); }
+.page { max-width: 1152px; margin: 0 auto; padding: 0 28px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 30px 0; border-bottom: 1px solid var(--border); }
+.brand { font-weight: 800; letter-spacing: -.04em; font-size: 24px; }
+.network { font-size: 13px; color: var(--muted); }
+.hero { padding: 92px 0 64px; max-width: 860px; }
+.eyebrow { color: var(--brand); font-weight: 700; font-size: 12px; letter-spacing: .14em; }
+.hero h1 { font-size: clamp(40px, 6vw, 70px); line-height: 1.04; letter-spacing: -.05em; margin: 18px 0; }
+.intro { color: var(--muted); font-size: 20px; line-height: 1.6; max-width: 680px; }
+.notice { padding: 18px; border: 1px solid var(--border); border-left: 4px solid var(--brand); background: white; border-radius: 8px; line-height: 1.5; max-width: 720px; }
+.workspaces { padding-bottom: 84px; }
+h2 { font-size: 26px; letter-spacing: -.03em; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+.card h3 { margin: 0; font-size: 18px; }
+.card p { min-height: 64px; color: var(--muted); line-height: 1.5; }
+.planned { color: var(--brand); font-size: 12px; font-weight: 700; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 24px 0 36px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+@media (max-width: 800px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { padding: 65px 0 50px; } }
+@media (max-width: 530px) { .page { padding: 0 18px; } .cards { grid-template-columns: 1fr; } .header { align-items: flex-start; flex-direction: column; } .card p { min-height: unset; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+.identity-page { max-width: 760px; padding-bottom: 3rem; }
+.identity-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; }
+.identity-header .brand { display: inline-flex; align-items: center; min-height: 44px; }
+.identity-panel {
+  display: grid; gap: 1rem; padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  line-height: 1.5; overflow-wrap: anywhere;
+}
+.identity-panel h1 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 700; line-height: 1.15; letter-spacing: -.035em; }
+.identity-panel h2, .identity-panel legend { font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; }
+.identity-panel h3 { font-weight: 700; }
+.identity-panel :is(form, fieldset, section) { display: grid; gap: 1rem; min-width: 0; }
+.identity-panel legend { padding-bottom: .75rem; }
+.identity-panel label { display: grid; gap: .375rem; font-size: .9375rem; font-weight: 600; }
+.identity-panel :is(input, select, textarea) {
+  width: 100%; min-width: 0; min-height: 44px; padding: .625rem .75rem;
+  border: 1px solid var(--muted); border-radius: 6px; background: var(--surface);
+  color: var(--ink); font-size: 1rem; font-weight: 400;
+}
+.identity-panel textarea { min-height: 4.5rem; resize: vertical; }
+.identity-panel button {
+  justify-self: start; min-height: 44px; padding: .625rem 1rem; border-radius: 6px;
+  background: var(--brand); color: white; font-weight: 600; cursor: pointer;
+}
+.identity-panel button:hover:enabled { filter: brightness(.9); }
+.identity-panel button.secondary { background: var(--surface); color: var(--brand); border: 1px solid var(--brand); }
+.identity-panel button:disabled { opacity: .6; cursor: default; }
+.identity-panel a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--brand); text-decoration: underline; text-underline-offset: .2em; }
+.identity-panel p { color: var(--muted); }
+.identity-panel [role="status"]:not(:empty), .identity-panel pre {
+  background: var(--canvas); padding: .75rem 1rem; border-left: 3px solid var(--brand); color: var(--ink);
+}
+.identity-panel [role="status"]:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.identity-panel pre { white-space: pre-wrap; min-width: 0; font-size: .875rem; }
+.identity-panel :is(section, article, li) { padding-top: 1rem; border-top: 1px solid var(--border); }
+.identity-panel article { display: grid; gap: .5rem; }
+.identity-panel time { color: var(--muted); font-size: .875rem; }
+
+.quote-comparison { max-width: 100%; overflow-x: auto; }
+.quote-comparison table { border-collapse: collapse; width: 100%; }
+.quote-comparison caption { text-align: left; font-weight: 650; padding-block: .75rem; }
+.quote-comparison th, .quote-comparison td { padding: .65rem; text-align: left; border-bottom: 1px solid currentColor; }
+
+.intelligence-scroll { overflow-x: auto; max-width: 100%; }
+.intelligence-scroll table { width: 100%; border-collapse: collapse; }
+.intelligence-scroll td, .intelligence-scroll th { text-align: start; padding: .65rem; border-bottom: 1px solid currentColor; }
+
+.proof-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.75rem; }
+.proof-results div { padding:.9rem; border:1px solid currentColor; border-radius:.55rem; }
+.proof-results dt { text-transform:capitalize; }
+.proof-results dd { margin:.4rem 0 0; font-variant-numeric:tabular-nums; }
+.proof-results [data-status="PASS"] { color:#146340; }
+.proof-results [data-status="FAIL"] { color:#962b26; }
+
+.identity-header { flex-wrap: wrap; gap: .5rem 1rem; border-bottom: 1px solid var(--border, #d4dee1); margin-bottom: 1.25rem; }
+.identity-header a { display: inline-flex; align-items: center; min-height: 44px; }
+.identity-panel fieldset { min-inline-size: 0; }
+.identity-panel input[type=file] { max-inline-size: 100%; }
+.proof-results dd { margin-inline-start: 0; }
+
+.identity-header .brand { margin-inline-end: auto; }
+.identity-header a[href="/verify"] { color: var(--brand); text-decoration: underline; text-underline-offset: .22em; }
+.identity-panel > section { padding: 1.25rem; background: var(--canvas); border: 1px solid var(--border); border-radius: .75rem; }
+.identity-panel summary { cursor: pointer; padding-block: .7rem; font-weight: 600; }
+@media (max-width: 530px) {
+  .identity-panel > section { padding: .875rem; }
+  .identity-panel form > button, .identity-panel fieldset > button { width: 100%; }
+}
+
+/* Release landing page only. Existing authenticated workspaces are unchanged. */
+.release-home .header { flex-wrap: wrap; }
+.release-home nav, .release-home .home-actions { display:flex; flex-wrap:wrap; align-items:center; gap: 12px 24px; }
+.release-home nav a, .release-home .home-actions a, .release-home .workspace-link { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+.release-home .home-primary { background:#136d72; color:#fff; border:1px solid #136d72; padding:10px 20px; border-radius:8px; }
+.release-home .home-secondary { border:1px solid #136d72; color:#136d72; padding:10px 20px; border-radius:8px; }
+.release-home .hero { max-width:none; padding-bottom:56px; }
+.release-home .hero h1 { font-weight:800; max-width:850px; }
+.release-home .home-actions { margin:28px 0; }
+.release-home .home-trust { display:flex; flex-wrap:wrap; gap:12px 24px; color:var(--muted); font-size:14px; margin:24px 0; }
+.release-home .home-trust strong { color:var(--ink); }
+.release-home .notice { font-size:14px; }
+.release-home .workspaces h2 { margin:8px 0 24px; font-weight:700; }
+.release-home .card { display:flex; flex-direction:column; gap:12px; }
+.release-home .card p { flex:1; margin:0; }
+.release-home .workspace-number { color:var(--brand); font-size:13px; font-weight:700; letter-spacing:.08em; }
+.release-home .workspace-link { color:var(--brand); gap:8px; text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:530px) { .release-home nav { gap:8px 16px; } .release-home .hero h1 { font-size:clamp(36px,10vw,50px); } }

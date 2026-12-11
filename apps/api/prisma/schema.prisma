@@ -1,0 +1,375 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// M0 owns only the persistence foundation. Procurement and financial models
+// are added with requirement-linked migrations in their respective milestones.
+model ServiceAuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  kind       String   @db.VarChar(100)
+  occurredAt DateTime @default(now())
+  details    Json?
+  @@index([occurredAt])
+}
+
+model WalletChallenge {
+  nonce String @id
+  wallet String
+  organization String @db.Uuid
+  origin String
+  packageId String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model WalletSession {
+  tokenHash String @id
+  wallet String
+  requestedOrganization String @db.Uuid
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model SecurityAudit {
+  sequence BigInt @id @default(autoincrement())
+  actor String
+  action String
+  objectId String
+  occurredAt DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  previousHash String
+  recordHash String @unique
+}
+
+model ChallengeLimit {
+  key String @id
+  window DateTime @db.Timestamptz(6)
+  count Int
+}
+
+model AuthorityProjection {
+  organization String @id @db.Uuid
+  authorityId String @unique
+  registry String
+  packageId String
+  version BigInt
+  generation BigInt
+  checkpoint BigInt
+  checkpointDigest String
+  stateHash String
+  snapshot Json
+}
+
+model ManagementOperation {
+  rfqId String? @db.Uuid
+  manifestDigest String?
+  @@index([rfqId,manifestDigest])
+  id String @id @db.Uuid
+  organization String @db.Uuid
+  wallet String
+  authorityId String
+  generation String
+  action String
+  transaction String
+  digest String? @unique
+  state String @default("AWAITING_SIGNATURE")
+  scanCheckpoint BigInt?
+  scanEnd BigInt?
+  scanCursor String?
+  checkpoint BigInt?
+  createdAt DateTime @default(now())
+  @@index([state, createdAt])
+}
+
+model ProcurementRfq {
+  state String @default("OPEN")
+  lines Json
+  id String @id @db.Uuid
+  buyer String @db.Uuid
+  specification String
+  unit String
+  quantity Decimal @db.Decimal(39,0)
+  closesAt DateTime
+  recipients ProcurementRecipient[]
+  @@index([buyer])
+}
+
+model ProcurementRecipient {
+  rfqId String @db.Uuid
+  supplier String @db.Uuid
+  rfq ProcurementRfq @relation(fields:[rfqId], references:[id])
+  quotes ProcurementQuote[]
+  @@id([rfqId,supplier])
+  @@index([supplier])
+}
+
+model ProcurementQuote {
+  rfqId String @db.Uuid
+  supplier String @db.Uuid
+  version Int
+  expiresAt DateTime
+  totalMist Decimal @db.Decimal(39,0)
+  digest String
+  recipient ProcurementRecipient @relation(fields:[rfqId,supplier],references:[rfqId,supplier])
+  @@id([rfqId,supplier,version])
+}
+
+model PurchaseRequest {
+  id String @id @db.Uuid
+  buyer String @db.Uuid
+  state String @default("DRAFT")
+  lines Json
+  rfqId String? @unique @db.Uuid
+  @@index([buyer])
+}
+
+model CommercialSelection {
+  ratificationStarted Boolean @default(false)
+  awardId String @id @db.Uuid
+  rfqId String @db.Uuid
+  @@unique([rfqId,supplier,version])
+  supplier String @db.Uuid
+  version Int
+  quoteDigest String
+  canonicalBytes Bytes
+  manifestDigest String @unique
+  createdAt DateTime @default(now())
+}
+
+model SupplierQualification {
+  buyer String @db.Uuid
+  supplier String @db.Uuid
+  rfqId String @db.Uuid
+  evidenceId String
+  issuer String
+  expiresAt DateTime
+  checkedAt DateTime @default(now())
+  @@id([buyer,supplier,rfqId,evidenceId])
+  @@index([buyer,supplier])
+}
+
+model SupersededSelection {
+  manifestDigest String @id
+  rfqId String @db.Uuid
+  canonicalBytes Bytes
+  replacementDigest String @unique
+  supersededBy String
+  selectedAt DateTime
+  supersededAt DateTime @default(now())
+  @@index([rfqId])
+}
+
+model QualificationIssuer {
+  realm String
+  wallet String
+  category String
+  state String
+  @@id([realm,wallet,category])
+}
+
+model BusinessCredential {
+  realm String
+  id String @db.Uuid
+  issuer String
+  category String
+  supplier String @db.Uuid
+  buyer String @db.Uuid
+  profile String
+  evidenceDigest String
+  expiresAt DateTime
+  signature String
+  revoked Boolean @default(false)
+  @@id([realm,id])
+  @@index([realm,buyer,supplier,category])
+}
+
+model EvidenceVersion {
+  retrievalManifest String?
+  id String @id @db.Uuid
+  documentId String @db.Uuid
+  awardId String @db.Uuid
+  agreement String
+  organization String @db.Uuid
+  wallet String
+  category String
+  version Int
+  previousDigest String?
+  manifestDigest String @unique
+  statement String
+  signature String
+  createdAt DateTime @default(now())
+  @@unique([documentId,version])
+  @@index([awardId,organization])
+}
+
+model EvidenceUpload {
+  rootId String? @db.Uuid
+  revision Int @default(1)
+  previousDigest String?
+  @@unique([rootId,revision])
+  id String @id @db.Uuid
+  organization String @db.Uuid
+  awardId String @db.Uuid
+  agreement String
+  category String
+  creator String
+  operationId String? @unique @db.Uuid
+  policyObject String? @unique
+  createdAt DateTime @default(now())
+  @@index([organization,awardId])
+}
+
+model EvidenceStorage {
+  health String @default("PENDING")
+  checkedAt DateTime?
+  renewId String? @unique @db.Uuid
+  targetEpoch Int?
+  uploadId String @id @db.Uuid
+  blobId String
+  rootHash String
+  size Int
+  epochs Int
+  ciphertextDigest String
+  registerId String @unique @db.Uuid
+  certifyId String? @unique @db.Uuid
+  objectId String?
+  endEpoch Int?
+  certifiedAt BigInt?
+}
+
+model EvidencePermission {
+  operationId String @id @db.Uuid
+  versionId String @db.Uuid
+  documentId String @db.Uuid
+  awardId String @db.Uuid
+  recipientOrganization String @db.Uuid
+  recipientAuthority String
+  wallet String
+  expiresAt DateTime
+  revoke Boolean
+  confirmed Boolean @default(false)
+  createdAt DateTime @default(now())
+  @@index([versionId,recipientOrganization,wallet,createdAt])
+}
+
+model EvidenceRetrievalManifest {
+  versionId String @id @db.Uuid
+  canonical String
+}
+
+model ShipmentPlan {
+  scheduleVersion Int @default(1)
+  shipmentId String? @db.Uuid
+  id String @id @db.Uuid
+  awardId String @db.Uuid
+  agreement String
+  manifestDigest String
+  lineId String
+  quantity Decimal @db.Decimal(39,0)
+  supplier String @db.Uuid
+  planner String
+  createdAt DateTime @default(now())
+  @@index([awardId,lineId])
+}
+
+model DeliveryOperation {
+  sequence Int?
+  revision Int?
+  requestExpiry String?
+  historical Boolean?
+  id String @id @db.Uuid
+  awardId String @db.Uuid
+  lot String @db.Uuid
+  stage String
+  agreement String
+  evidence String?
+  version Int?
+  manifest String?
+  quantities String[]
+  rejected String[]
+  contested String[]
+  observedAt BigInt?
+  @@index([awardId,lot])
+}
+
+model FinancialOperation {
+  id String @id @db.Uuid
+  award String @db.Uuid
+  stage String
+  agreement String
+  buyerRecipient String
+  supplierRecipient String
+  totals String[]
+  principal String
+  scheduleDigest String
+  lot String? @db.Uuid
+  objectId String?
+  paid String?
+  refunded String?
+  locked String?
+  checkpoint BigInt?
+  @@index([award,stage])
+}
+
+model DisputeOperation {
+  id String @id @db.Uuid
+  award String @db.Uuid
+  lot String @db.Uuid
+  stage String
+  agreement String
+  escrow String
+  caseId String?
+  intent Json
+  observation Json?
+  checkpoint BigInt?
+  @@index([award,lot,checkpoint])
+}
+
+model ProofNotification {
+  subscription String
+  operation String @db.Uuid
+  @@id([subscription, operation])
+}
+
+model CustodyOperation {
+  id String @id @db.Uuid
+  lot String @db.Uuid
+  award String @db.Uuid
+  agreement String
+  sequence Int
+  stage Int
+  organization String @db.Uuid
+  authority String
+  actor String
+  carrier String @db.Uuid
+  carrierAuthority String
+  wallet String
+  document String
+  version Int
+  manifest String
+  quantities String[]
+  @@index([lot, sequence])
+}
+
+model AmendmentOperation {
+  id String @id @db.Uuid
+  award String @db.Uuid
+  stage String
+  version Int
+  commitment String
+  terms Json
+  proposal String?
+  checkpoint BigInt?
+  balances Json?
+  @@index([award,version])
+}
+
+model OrganizationContactPreference {
+  organization String @id @db.Uuid
+  channel String
+  email String? @db.VarChar(254)
+}

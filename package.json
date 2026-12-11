@@ -1,0 +1,24 @@
+{
+  "name": "suiprocure",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @suiprocure/api --filter @suiprocure/web dev",
+    "dev:api": "pnpm --filter @suiprocure/api dev",
+    "dev:web": "pnpm --filter @suiprocure/web dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm --filter @suiprocure/contracts build && pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm --filter @suiprocure/contracts build && pnpm -r --if-present test",
+    "db:generate": "pnpm --filter @suiprocure/api db:generate",
+    "db:migrate": "pnpm --filter @suiprocure/api db:migrate"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

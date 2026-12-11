@@ -1,0 +1,3 @@
+ALTER TABLE "EvidenceStorage" ADD COLUMN "health" TEXT NOT NULL DEFAULT 'PENDING',
+ ADD COLUMN "checkedAt" TIMESTAMP(3), ADD COLUMN "renewId" UUID UNIQUE REFERENCES "ManagementOperation"("id"),
+ ADD COLUMN "targetEpoch" INTEGER;
